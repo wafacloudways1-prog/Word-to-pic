@@ -14,43 +14,50 @@ let W=0,H=0,D=1,particles=[],targets=[],phase='loading',start=0,last=0,raf=0;
 const rand=(a,b)=>a+Math.random()*(b-a);
 function resize(){D=Math.min(devicePixelRatio||1,1.2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);ctx.fillStyle='#080604';ctx.fillRect(0,0,W,H)}
 function prepare(img){
- // Photo is sampled for coordinates only; no photograph is drawn on screen.
- const maxW=W*.94,maxH=H*.66,s=Math.min(maxW/img.width,maxH/img.height),w=Math.max(1,Math.round(img.width*s)),h=Math.max(1,Math.round(img.height*s));
+ // Build a regular typography grid. The photo is used only to calculate tone and edge strength.
+ const maxW=W*.88,maxH=H*.66,scale=Math.min(maxW/img.width,maxH/img.height),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
  const off=document.createElement('canvas');off.width=w;off.height=h;
  const o=off.getContext('2d',{willReadFrequently:true});o.drawImage(img,0,0,w,h);
- const px=o.getImageData(0,0,w,h).data,ox=(W-w)/2,oy=(H-h)/2+4,raw=[];
- const lumAt=(x,y)=>{const i=(y*w+x)*4;return (.2126*px[i]+.7152*px[i+1]+.0722*px[i+2])/255;};
- const step=Math.max(3,Math.round(Math.max(w,h)/175));
- for(let y=2;y<h-2;y+=step)for(let x=2;x<w-2;x+=step){
-  const l=lumAt(x,y),edge=Math.abs(lumAt(x+2,y)-lumAt(x-2,y))+Math.abs(lumAt(x,y+2)-lumAt(x,y-2));
-  if(l<.78||edge>.16)raw.push({x:ox+x,y:oy+y});
+ const px=o.getImageData(0,0,w,h).data,ox=(W-w)/2,oy=(H-h)/2+2;
+ const lumAt=(x,y)=>{const i=(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4;return (.2126*px[i]+.7152*px[i+1]+.0722*px[i+2])/255;};
+ const cols=Math.max(25,Math.min(38,Math.floor(w/9.2))),cell=w/cols,rows=Math.floor(h/cell),raw=[];
+ for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
+  const x=Math.min(w-1,Math.floor((gx+.5)*cell)),y=Math.min(h-1,Math.floor((gy+.5)*cell));
+  const lum=lumAt(x,y),edge=Math.abs(lumAt(x+2,y)-lumAt(x-2,y))+Math.abs(lumAt(x,y+2)-lumAt(x,y-2));
+  // Skip near-white background cells; keep shadows and facial contours.
+  if(lum<.91||edge>.12){
+   const contrast=Math.min(1,Math.max(0,(.94-lum)*1.5+edge*1.8));
+   raw.push({x:ox+(gx+.5)*cell,y:oy+(gy+.5)*cell,alpha:.32+contrast*.68,row:gy});
+  }
  }
- raw.sort((a,b)=>a.y-b.y||a.x-b.x);
- const cap=Math.min(1800,raw.length),stride=raw.length/cap;targets=[];
- for(let i=0;i<cap;i++){const p=raw[Math.floor(i*stride)];targets.push({x:p.x,y:p.y});}
- targets.sort((a,b)=>Math.floor(a.y/4)-Math.floor(b.y/4)||a.x-b.x);
+ targets=raw;
  startAnimation();
 }
 let totalRows=1;
 function startAnimation(){
- const rows=[...new Set(targets.map(t=>Math.floor(t.y/4)))].sort((a,b)=>a-b),rowMap=new Map(rows.map((r,i)=>[r,i]));
+ const rows=[...new Set(targets.map(t=>t.row))],rowMap=new Map(rows.map((r,i)=>[r,i]));
  totalRows=rows.length;
- particles=targets.map(t=>({x:rand(0,W),y:rand(H*.62,H+25),tx:t.x,ty:t.y,delay:rowMap.get(Math.floor(t.y/6))*24,word:words[(Math.random()*words.length)|0],size:rand(4.8,5.8),alpha:rand(.9,1)}));
- phase='rise';start=performance.now();last=0;end.classList.remove('show');raf=requestAnimationFrame(draw);
+ particles=targets.map((t,i)=>({x:rand(0,W),y:rand(H*.58,H+35),sx:0,sy:0,tx:t.x,ty:t.y,delay:rowMap.get(t.row)*10,word:words[(i*7+Math.floor(Math.random()*words.length))%words.length],size:rand(4.2,5.1),alpha:t.alpha}));
+ phase='rise';start=performance.now();last=0;end.classList.remove('show');cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
 }
 function draw(now){
- if(now-last<28){raf=requestAnimationFrame(draw);return}last=now;
- const elapsed=now-start,formTime=elapsed-500;
- if(phase==='rise'&&elapsed>=500)phase='form';
- if(phase==='form'&&formTime>totalRows*16+800){phase='done';end.classList.add('show')}
- ctx.fillStyle='rgba(8,6,4,.22)';ctx.fillRect(0,0,W,H);
+ if(now-last<24){raf=requestAnimationFrame(draw);return}last=now;
+ const elapsed=now-start,formTime=elapsed-420;
+ if(phase==='rise'&&elapsed>=420){phase='form';for(const p of particles){p.sx=p.x;p.sy=p.y}}
+ if(phase==='form'&&formTime>totalRows*10+420){phase='done';end.classList.add('show')}
+ ctx.fillStyle='rgba(8,6,4,.38)';ctx.fillRect(0,0,W,H);
  for(let i=0;i<particles.length;i++){
   const p=particles[i];
-  if(phase==='rise'){p.x+=Math.sin(now*.0008+i*.13)*.12;p.y-=.95;if(p.y<-12){p.y=H+18;p.x=rand(W*.06,W*.94)}}
-  else{const t=Math.max(0,Math.min(1,(formTime-p.delay)/260));if(t>0){const ease=1-Math.pow(1-t,3);p.x+=(p.tx-p.x)*Math.min(1,ease*.72+.16);p.y+=(p.ty-p.y)*Math.min(1,ease*.72+.16)}}
-  ctx.globalAlpha=p.alpha;ctx.font='bold '+p.size+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=i%7===0?'#fff0c8':i%3===0?'#e6bb70':'#f4d99e';ctx.fillText(p.word,p.x,p.y);
+  if(phase==='rise'){p.x+=Math.sin(now*.0007+i*.19)*.10;p.y-=.72;if(p.y<-14){p.y=H+24;p.x=rand(W*.08,W*.92)}}
+  else{
+   const t=Math.max(0,Math.min(1,(formTime-p.delay)/360)),ease=1-Math.pow(1-t,3);
+   p.x=p.sx+(p.tx-p.sx)*ease;p.y=p.sy+(p.ty-p.sy)*ease;
+  }
+  ctx.globalAlpha=p.alpha;ctx.font='bold '+p.size+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle=i%9===0?'#fff4d4':i%3===0?'#e6b968':'#f8dda2';ctx.fillText(p.word,p.x,p.y);
  }
- ctx.globalAlpha=1;if(phase!=='done')raf=requestAnimationFrame(draw);
+ ctx.globalAlpha=1;
+ if(phase!=='done')raf=requestAnimationFrame(draw);
 }
 
 resize();const img=new Image();img.onload=()=>prepare(img);img.onerror=()=>{phase='error';document.querySelector('footer').textContent='THE PORTRAIT COULD NOT BE DECODED'};img.src=portraitSrc;
