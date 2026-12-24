@@ -15,7 +15,7 @@ function build(){
  const lines=source.split('\n'),cols=Math.max(...lines.map(x=>x.length)),rows=lines.length;
  const cellW=Math.min(W*.94/cols,H*.60/rows*1.45),cellH=cellW*1.45;
  const totalW=cols*cellW,totalH=rows*cellH,ox=(W-totalW)/2,oy=(H-totalH)/2+3;
- const palette=['#9b76e8','#d7a7ff','#ffb8d2','#f6d18b','#8edbd0','#c4b5fd'];
+ const palette=['#4a2b16','#70421f','#96602b','#b9823e','#d5a65b','#f3d79a'];
  particles=[];
  let idx=0;
  for(let y=0;y<rows;y++)for(let x=0;x<lines[y].length;x++){
