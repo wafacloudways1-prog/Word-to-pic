@@ -30,7 +30,7 @@ const progress=phase==='rise'?0:Math.min(1,(elapsed-3800)/13200);
 for(let i=0;i<particles.length;i++){const p=particles[i];if(phase==='rise'){p.x+=p.vx+Math.sin(now*.00065+p.seed)*.14;p.y+=p.vy;if(p.y<-18){p.y=H+rand(0,45);p.x=rand(0,W)}}else{const ease=progress*progress*(3-2*progress);p.x+=(p.tx-p.x)*(.018+ease*.09);p.y+=(p.ty-p.y)*(.018+ease*.09);if(phase==='done'){p.x+=(p.tx-p.x)*.08;p.y+=(p.ty-p.y)*.08}}
 ctx.globalAlpha=p.alpha*(.86+.14*Math.sin(now*.001+p.phase));ctx.font=p.size+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#e9bd69';ctx.shadowBlur=phase==='done'?5:3;ctx.fillStyle=i%8===0?'#fff0c8':i%3===0?'#d6ad62':'#f0d18e';ctx.fillText(p.word,p.x,p.y)}
 ctx.globalAlpha=1;ctx.shadowBlur=0;if(phase!=='done')frameId=requestAnimationFrame(draw)}
-const portrait=new Image();portrait.onload=()=>{resize();makePortrait(portrait)};portrait.onerror=()=>{document.querySelector('footer').textContent='PORTRAIT COULD NOT BE LOADED'};portrait.src='portrait.jpg';
+const portrait=new Image();portrait.onload=()=>{resize();makePortrait(portrait)};portrait.onerror=()=>{document.querySelector('footer').textContent='PORTRAIT COULD NOT BE LOADED'};portrait.src='portrait.jpg?v=2';
 addEventListener('resize',()=>{resize();if(particles.length){makePortrait(portrait)}});
 })();
 </script></body></html>
