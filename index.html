@@ -32,11 +32,11 @@ function draw(now){
  for(const p of particles){
   const t=Math.max(0,Math.min(1,(elapsed-p.delay)/620)),e=1-Math.pow(1-t,3);
   const x=p.sx+(p.tx-p.sx)*e,y=p.sy+(p.ty-p.sy)*e;
-  ctx.globalAlpha=p.alpha*(.25+.75*e);ctx.fillStyle=p.color;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.globalAlpha=p.alpha*(.2+.8*e);ctx.shadowColor=p.color;ctx.shadowBlur=7;ctx.fillStyle=p.color;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='bold '+p.size+'px Georgia';ctx.fillText(p.letter,x,y);
  }
- ctx.globalAlpha=1;
- if(elapsed>19000){end.classList.add('show');phase='done'}
+ ctx.globalAlpha=1;ctx.shadowBlur=0;
+ if(elapsed>20000){end.classList.add('show');phase='done'}
  if(phase!=='done')raf=requestAnimationFrame(draw);
 }
 const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js';script.onload=()=>{decode();resize()};script.onerror=()=>{document.querySelector('footer').textContent='PORTRAIT TEXT COULD NOT LOAD'};
