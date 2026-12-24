@@ -19,15 +19,15 @@ function prepare(img){
  const off=document.createElement('canvas');off.width=w;off.height=h;
  const o=off.getContext('2d',{willReadFrequently:true});o.drawImage(img,0,0,w,h);
  const px=o.getImageData(0,0,w,h).data,ox=(W-w)/2,oy=(H-h)/2+2;
- const lumAt=(x,y)=>{const i=(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4;return (.2126*px[i]+.7152*px[i+1]+.0722*px[i+2])/255;};
- const cols=Math.max(48,Math.min(68,Math.floor(w/5.8))),cell=w/cols,rows=Math.floor(h/cell),raw=[];
+ const sample=(x,y)=>{const i=(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4,r=px[i]/255,g=px[i+1]/255,b=px[i+2]/255;return {lum:.2126*r+.7152*g+.0722*b,chroma:Math.max(r,g,b)-Math.min(r,g,b)};};const lumAt=(x,y)=>sample(x,y).lum;
+ const cols=Math.max(64,Math.min(92,Math.floor(w/4.2))),cell=w/cols,rows=Math.floor(h/cell),raw=[];
  for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
   const x=Math.min(w-1,Math.floor((gx+.5)*cell)),y=Math.min(h-1,Math.floor((gy+.5)*cell));
-  const lum=lumAt(x,y),edge=Math.abs(lumAt(x+2,y)-lumAt(x-2,y))+Math.abs(lumAt(x,y+2)-lumAt(x,y-2));
+  const sampleColor=sample(x,y),lum=sampleColor.lum,edge=Math.abs(lumAt(x+2,y)-lumAt(x-2,y))+Math.abs(lumAt(x,y+2)-lumAt(x,y-2));
   // Skip near-white background cells; keep shadows and facial contours.
-  if(lum<.965||edge>.055){
-   const contrast=Math.min(1,Math.max(0,(.98-lum)*1.15+edge*2.6));
-   raw.push({x:ox+(gx+.5)*cell,y:oy+(gy+.5)*cell,alpha:.32+contrast*.68,row:gy});
+  if(lum<.985||sampleColor.chroma>.045||edge>.035){
+   const contrast=Math.min(1,Math.max(0,(.99-lum)*1.25+edge*2.8+sampleColor.chroma*.8));
+   raw.push({x:ox+(gx+.5)*cell,y:oy+(gy+.5)*cell,alpha:.48+contrast*.52,row:gy});
   }
  }
  targets=raw;
@@ -37,7 +37,7 @@ let totalRows=1;
 function startAnimation(){
  const rows=[...new Set(targets.map(t=>t.row))],rowMap=new Map(rows.map((r,i)=>[r,i]));
  totalRows=rows.length;
- particles=targets.map((t,i)=>({x:rand(0,W),y:rand(H*.58,H+35),sx:0,sy:0,tx:t.x,ty:t.y,delay:(rowMap.get(t.row)/Math.max(1,rows.length-1))*17000,word:words[(i*7+Math.floor(Math.random()*words.length))%words.length],size:rand(3.5,4.2),alpha:t.alpha}));
+ particles=targets.map((t,i)=>({x:rand(0,W),y:rand(H*.58,H+35),sx:0,sy:0,tx:t.x,ty:t.y,delay:(rowMap.get(t.row)/Math.max(1,rows.length-1))*17000,word:words[(i*7+Math.floor(Math.random()*words.length))%words.length],size:rand(4.0,4.8),alpha:t.alpha}));
  phase='rise';start=performance.now();last=0;end.classList.remove('show');cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
 }
 function draw(now){
