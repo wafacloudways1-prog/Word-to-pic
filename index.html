@@ -8,20 +8,20 @@
 <script>
 (()=>{'use strict';
 const packed="eNrFWlu2pCoM/XcWmUYyoqzF/Pr/jqwJAQkYBJXqi+s8rELdOy9CYghvBpR/mAgRiXg+II3zlOKV8oP//ZEDCRnjbfQsnjPMQBzLKMs52E8iFAGwCvxEb0CXI05hVBZEGT9CgK8EXFKnYCIUg5La4eOHNLGFn04oogVKmsxEeCv8817m0Y3ZFHNoBVtkamYqj6xANb9uflFU/KPcaI5vnUu1IWhRNlROq27kLJPIusvJRbSpOkRMDiUz45G+pv0s6kCfRZUrcvXKclCUcHJ8S+R0K2uN59dCUW/3Cx7QG4FVRxYps5k0cJNgSXhf6tVhLwc1U8f2GyK9i19dHSyHFO+giwH1cbCVAnvYfRZ8xi0xcL7o4UIjQDvsIwl2ujbes6g8AGarRW9RDZPmo7KEbOMBNKNhiXSrw2XR8BTiP7bcex8TxmUmMB2ebfmsyIS5PUyA50TSA3mFjO8n4GrJCmrC5tigFWzWugmXsccHuLBpRRjTQ9jAZebxqMvglIqbLqp1XSJXSUtq7nWfah2LFnZLBVEX9QmTcebrT4/gu9Rrg1Jo7vJpTMisZfTnMNYr4po5/7ErEksqktfBRTaEdt8CzgqZXYWMwKKw4BsbAFwLYooL6VY9bUZTyTlLPlut1ABwGwKObdrpRGlyGXhgeHCJbDapTuZmYk74RCym5uvERnnaMrXLAgTtdkGoYf4k6uxGaQvUmPEtNd3I3JBzw0To52C/YOd9kmjtk38BfaB2LlEOu8UI6IgWWXfksgp+4nYpmOxQ3YXT3d7I31sBJKmjFGve0wOib+za3K+Q7KjhOfLql09uCcqyL+jiX/rgdx8iykiPmWnZoRvEqhBL1yx3s3UUNTsY6nPOlQn3cL3seq8VCbIKNeZKk6VIds7qnjxa1efFUdhHNMmex2SfuWWb6GFiekN1gSluZHpb7B5WZuaVBbkvGR+Bl+a7j+tiXb8buHZjSHrNUQ5eUJWSO+4j+oCqk+SM7qsBOkUCuYSA+R3T/4Gom82N/V8NmHUTKNeBo9djxhT+FdNr9SGZ7oqf6hoj27CUHQZKmn3EFPboFJGeKnSNZatWTXBT4yndIj6w3aHMyH5PH9BR6P0ev7aGEHGpjiiqpeyrIC2AuERyqQLAlCh85YkeSZ5UM0oSMSjE3T4t7aJjKE5lKsnHSo0AJlwlb35vvz7PwnVgu20OLNcCTRKl0sjU3EFG9FSsFG8J8jtd1nzuyZoJlR6nVQKEnUIeW69+k0o70hWO1+WSCMAxUlt60orqpBlP2GQ0jwiBFrRiQO8b6BlDtl3PKEW/EqgkqsoxZkM823thqq0xoHabVK5i82JTiucui5N1TC3H2VT3pSzOCT/1kSs+nlKH/Rjw0KrefdJJbaUcgoap9EZAPNJpwqkGReUXqD2d/dlS00gC8MoB8oXVGqMpu6JHIs+j0Y4CvT5lbr7YfmXILK6FF6cfaCNGZ2BZq01rKCfXUrC5MihTcIjeRqhiFFUdVrjmlQdl0XVmWldw61D2ZY3WMotzHk5XsU++Z8W834y2dwhNSMjp3eFAb0WPau0bYY2ayTfocx5r6Fjbr8Dryx77hR0WcWeTzPPaDpr8Pq6JSk4AfmIeXtN7oAo2KM10/edogqQmo/Qzex6h9qNFQd2+F1RBF8jJieFfQB41tI1ltDZi3mk6KmbEn8YM9+2wHk/bLx2gTqAzZPppkPPfA4PZHs9VyRFKYvdByOEV5hDuepp9A74BfVrGNznOoK+8xuka9xV0dMSMeYf6+aGgpzUd88ZcQ+DYhHki6Ye2MUStHx3AGz0wDKA/Nw4D2xhLvtsBtDUyl3xvghnWQIc+AurZwakmsTm2bRFz6472bgKafxGTT0N5HOx8Udub/QXRBPrx", canvas=document.getElementById('c'),ctx=canvas.getContext('2d',{alpha:false}),end=document.getElementById('end');
-const words='ILOVEU';let source='',W=0,H=0,D=1,particles=[],start=0,last=0,raf=0,phase='loading';
+const phrases=['I LOVE YOU','TE AMO',"JE T'AIME",'ICH LIEBE DICH','愛してる','사랑해','我爱你','أحبك','मैं तुमसे प्यार करता हूँ','Я ТЕБЯ ЛЮБЛЮ','SENI SEVIYORUM','NAKUPENDA','EU TE AMO','MAHAL KITA','VOLIM TE','LOVE']; const glyphs=phrases.flatMap(p=>Array.from(p.replaceAll(' ',''))); const bar=document.getElementById('bar'),language=document.getElementById('language');let source='',W=0,H=0,D=1,particles=[],start=0,last=0,raf=0,phase='loading';
 function decode(){const bin=atob(packed),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));source=new TextDecoder().decode(pako.inflate(bytes))}
 function resize(){D=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);ctx.fillStyle='#080706';ctx.fillRect(0,0,W,H);if(source)build()}
 function build(){
  const lines=source.split('\n'),cols=Math.max(...lines.map(x=>x.length)),rows=lines.length;
  const cellW=Math.min(W*.94/cols,H*.60/rows*1.45),cellH=cellW*1.45;
  const totalW=cols*cellW,totalH=rows*cellH,ox=(W-totalW)/2,oy=(H-totalH)/2+3;
- const palette=['#80633f','#b18a53','#e0bb78','#f4d99e','#c49b62','#f7e8c6'];
+ const palette=['#9b76e8','#d7a7ff','#ffb8d2','#f6d18b','#8edbd0','#c4b5fd'];
  particles=[];
  let idx=0;
  for(let y=0;y<rows;y++)for(let x=0;x<lines[y].length;x++){
   const ch=lines[y][x],rank={'·':0,':':1,';':2,'!':3,'i':4,'l':5}[ch]??2;
   const col=palette[rank],rowDelay=(y/(rows-1))*17400;
-  particles.push({sx:Math.random()*W,sy:H+Math.random()*H*.7,tx:ox+(x+.5)*cellW,ty:oy+(y+.5)*cellH,delay:rowDelay+Math.random()*180,letter:words[idx++%words.length],color:col,alpha:.5+rank*.09,size:Math.max(2.1,cellW*1.7)});
+  particles.push({sx:Math.random()*W,sy:H+Math.random()*H*.7,tx:ox+(x+.5)*cellW,ty:oy+(y+.5)*cellH,delay:rowDelay+Math.random()*180,letter:glyphs[idx++%glyphs.length],color:col,alpha:.5+rank*.09,size:Math.max(2.1,cellW*1.7)});
  }
  start=performance.now();last=0;phase='form';end.classList.remove('show');cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
 }
