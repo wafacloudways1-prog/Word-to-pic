@@ -13,7 +13,7 @@ function decode(){const bin=atob(packed),bytes=Uint8Array.from(bin,c=>c.charCode
 function resize(){D=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);ctx.fillStyle='#080706';ctx.fillRect(0,0,W,H);if(source)build()}
 function build(){
  const lines=source.split('\n'),cols=Math.max(...lines.map(x=>x.length)),rows=lines.length;
- const cellW=Math.min(W*.94/cols,H*.60/rows*1.45),cellH=cellW*1.45;
+ const cellW=Math.min(W*.94/cols,H*.72/rows*1.45),cellH=Math.max(cellW*1.45,H*.66/rows);
  const totalW=cols*cellW,totalH=rows*cellH,ox=(W-totalW)/2,oy=(H-totalH)/2+3;
  const palette=['#4a2b16','#70421f','#96602b','#b9823e','#d5a65b','#f3d79a'];
  particles=[];
@@ -21,7 +21,7 @@ function build(){
  for(let y=0;y<rows;y++)for(let x=0;x<lines[y].length;x++){
   const ch=lines[y][x],rank={'·':0,':':1,';':2,'!':3,'i':4,'l':5}[ch]??2;
   const col=palette[rank],rowDelay=(y/(rows-1))*17400;
-  particles.push({sx:Math.random()*W,sy:H+Math.random()*H*.7,tx:ox+(x+.5)*cellW,ty:oy+(y+.5)*cellH,delay:rowDelay+Math.random()*180,letter:glyphs[idx++%glyphs.length],color:col,alpha:.5+rank*.09,size:Math.max(2.1,cellW*1.7)});
+  particles.push({sx:Math.random()*W,sy:H+Math.random()*H*.7,tx:ox+(x+.5)*cellW,ty:oy+(y+.5)*cellH,delay:rowDelay+Math.random()*180,letter:glyphs[idx++%glyphs.length],color:col,alpha:.72+rank*.045,size:Math.max(2.6,cellW*1.9)});
  }
  start=performance.now();last=0;phase='form';end.classList.remove('show');cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
 }
@@ -32,8 +32,8 @@ function draw(now){
  for(const p of particles){
   const t=Math.max(0,Math.min(1,(elapsed-p.delay)/620)),e=1-Math.pow(1-t,3);
   const x=p.sx+(p.tx-p.sx)*e,y=p.sy+(p.ty-p.sy)*e;
-  ctx.globalAlpha=p.alpha*(.2+.8*e);ctx.shadowColor=p.color;ctx.shadowBlur=7;ctx.fillStyle=p.color;ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='bold '+p.size+'px Georgia';ctx.fillText(p.letter,x,y);
+  ctx.globalAlpha=p.alpha*(.35+.65*e);ctx.shadowColor=p.color;ctx.shadowBlur=1.2;ctx.fillStyle=p.color;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='900 '+p.size+'px Arial, sans-serif';ctx.fillText(p.letter,x,y);
  }
  ctx.globalAlpha=1;ctx.shadowBlur=0;
  if(elapsed>20000){end.classList.add('show');phase='done'}
