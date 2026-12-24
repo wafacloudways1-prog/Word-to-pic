@@ -37,20 +37,20 @@ let totalRows=1;
 function startAnimation(){
  const rows=[...new Set(targets.map(t=>t.row))],rowMap=new Map(rows.map((r,i)=>[r,i]));
  totalRows=rows.length;
- particles=targets.map((t,i)=>({x:rand(0,W),y:rand(H*.58,H+35),sx:0,sy:0,tx:t.x,ty:t.y,delay:rowMap.get(t.row)*10,word:words[(i*7+Math.floor(Math.random()*words.length))%words.length],size:rand(4.2,5.1),alpha:t.alpha}));
+ particles=targets.map((t,i)=>({x:rand(0,W),y:rand(H*.58,H+35),sx:0,sy:0,tx:t.x,ty:t.y,delay:(rowMap.get(t.row)/Math.max(1,rows.length-1))*17000,word:words[(i*7+Math.floor(Math.random()*words.length))%words.length],size:rand(4.2,5.1),alpha:t.alpha}));
  phase='rise';start=performance.now();last=0;end.classList.remove('show');cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
 }
 function draw(now){
  if(now-last<24){raf=requestAnimationFrame(draw);return}last=now;
- const elapsed=now-start,formTime=elapsed-420;
- if(phase==='rise'&&elapsed>=420){phase='form';for(const p of particles){p.sx=p.x;p.sy=p.y}}
- if(phase==='form'&&formTime>totalRows*10+420){phase='done';end.classList.add('show')}
+ const elapsed=now-start,formTime=elapsed-1000;
+ if(phase==='rise'&&elapsed>=1000){phase='form';for(const p of particles){p.sx=p.x;p.sy=p.y}}
+ if(phase==='form'&&formTime>20000){phase='done';end.classList.add('show')}
  ctx.fillStyle='rgba(8,6,4,.38)';ctx.fillRect(0,0,W,H);
  for(let i=0;i<particles.length;i++){
   const p=particles[i];
   if(phase==='rise'){p.x+=Math.sin(now*.0007+i*.19)*.10;p.y-=.72;if(p.y<-14){p.y=H+24;p.x=rand(W*.08,W*.92)}}
   else{
-   const t=Math.max(0,Math.min(1,(formTime-p.delay)/360)),ease=1-Math.pow(1-t,3);
+   const t=Math.max(0,Math.min(1,(formTime-p.delay)/3000)),ease=1-Math.pow(1-t,3);
    p.x=p.sx+(p.tx-p.sx)*ease;p.y=p.sy+(p.ty-p.sy)*ease;
   }
   ctx.globalAlpha=p.alpha;ctx.font='bold '+p.size+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
